@@ -1,10 +1,19 @@
 export const moduleConfig = {
-  movement: { labelZh: "动作库", labelEn: "Movements", icon: "M" },
-  sequence: { labelZh: "组合库", labelEn: "Sequences", icon: "S" },
-  training: { labelZh: "训练计划", labelEn: "Training Plan", icon: "T" },
-  context: { labelZh: "Roda 与语境", labelEn: "Roda & Context", icon: "R" },
-  "music-language": { labelZh: "音乐与语言", labelEn: "Music & Language", icon: "L" },
-  library: { labelZh: "资料库", labelEn: "Library", icon: "B" },
+  journal: { labelZh: "Roda 复盘", labelEn: "Roda Journal", icon: "J" },
+  situation: { labelZh: "游戏局面", labelEn: "Situations", icon: "S" },
+  concept: { labelZh: "游戏概念", labelEn: "Game Concepts", icon: "C" },
+  flow: { labelZh: "动作与流动", labelEn: "Movement & Flow", icon: "F" },
+  toque: { labelZh: "音乐与 Toque", labelEn: "Music / Toque", icon: "T", hidden: true },
+  source: { labelZh: "资料来源", labelEn: "Source", icon: "Q", hidden: true },
+};
+
+const typeAliases = {
+  training: "journal",
+  context: "concept",
+  "music-language": "toque",
+  library: "source",
+  movement: "flow",
+  sequence: "flow",
 };
 
 const modules = import.meta.glob("../../content/**/*.md", {
@@ -48,7 +57,7 @@ export function searchItems(items, query) {
 export function getRelatedItems(item, allItems) {
   const relatedIds = Object.values(item.relatedIds || {}).flat();
   const sequenceMoveMatches =
-    item.type === "movement"
+    item.rawType === "movement"
       ? allItems.filter((candidate) => candidate.moves?.some((move) => move.toLowerCase().includes(item.id.replaceAll("-", " "))))
       : [];
 
@@ -67,7 +76,8 @@ function parseMarkdownItem(path, raw) {
     path,
     body,
     id: frontmatter.id || path.split("/").pop().replace(".md", ""),
-    type: frontmatter.type || "movement",
+    type: normalizeType(frontmatter.type || "flow"),
+    rawType: frontmatter.type || "flow",
     title: frontmatter.title || { zh: "未命名", en: "Untitled" },
     summary: frontmatter.summary || { zh: "", en: "" },
     term: frontmatter.term || null,
@@ -83,12 +93,19 @@ function parseMarkdownItem(path, raw) {
   };
 }
 
+function normalizeType(type) {
+  return typeAliases[type] || type;
+}
+
 function normalizeRelatedIds(relatedIds = {}) {
   return {
     movements: relatedIds.movements || [],
     sequences: relatedIds.sequences || [],
     training: relatedIds.training || [],
     context: relatedIds.context || [],
+    concepts: relatedIds.concepts || [],
+    situations: relatedIds.situations || [],
+    flow: relatedIds.flow || [],
     musicLanguage: relatedIds.musicLanguage || [],
     library: relatedIds.library || [],
   };

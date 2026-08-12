@@ -5,8 +5,8 @@ import { useTrainingLogs } from "./storage/trainingLogs";
 import "./styles/app.css";
 
 function App() {
-  const [activeModule, setActiveModule] = useState("movement");
-  const [selectedId, setSelectedId] = useState(contentItems.find((item) => item.type === "movement")?.id || contentItems[0]?.id);
+  const [activeModule, setActiveModule] = useState("journal");
+  const [selectedId, setSelectedId] = useState(contentItems.find((item) => item.type === "journal")?.id || contentItems[0]?.id);
   const [query, setQuery] = useState("");
   const [logs, logActions] = useTrainingLogs();
 
@@ -14,7 +14,6 @@ function App() {
   const moduleItems = filteredItems.filter((item) => item.type === activeModule);
   const selectedItem = contentItems.find((item) => item.id === selectedId) || moduleItems[0] || contentItems[0];
   const relatedItems = selectedItem ? getRelatedItems(selectedItem, contentItems) : [];
-  const currentFocus = contentItems.filter((item) => ["ginga", "esquiva-lateral", "ginga-esquiva-meia-lua"].includes(item.id));
 
   function selectItem(id) {
     const item = contentItems.find((candidate) => candidate.id === id);
@@ -33,8 +32,8 @@ function App() {
     <main className="app-shell">
       <header className="topbar">
         <div>
-          <p className="eyebrow">Capoeira Learning Workbench</p>
-          <h1>Capoeira 学习工作台</h1>
+          <p className="eyebrow">Roda Thinking Workbench</p>
+          <h1>Capoeira Roda 工作台</h1>
         </div>
         <label className="search-box">
           <span>Search</span>
@@ -46,10 +45,11 @@ function App() {
         </label>
       </header>
 
+      <WorkbenchFocus items={contentItems} onSelect={selectItem} />
       <RecentUpdates items={contentItems} onSelect={selectItem} />
 
       <nav className="module-grid" aria-label="Content modules">
-        {Object.entries(moduleConfig).map(([type, config]) => {
+        {Object.entries(moduleConfig).filter(([, config]) => !config.hidden).map(([type, config]) => {
           const count = filteredItems.filter((item) => item.type === type).length;
           return (
             <button
@@ -104,6 +104,7 @@ function App() {
 
 function RecentUpdates({ items, onSelect }) {
   const recentItems = items
+    .filter((item) => !moduleConfig[item.type]?.hidden)
     .slice()
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, 4);
@@ -123,6 +124,47 @@ function RecentUpdates({ items, onSelect }) {
         ))}
       </div>
     </details>
+  );
+}
+
+function WorkbenchFocus({ items, onSelect }) {
+  const focusCards = [
+    {
+      title: "复盘真实游戏",
+      subtitle: "My roda / observed roda / video",
+      target: items.find((item) => item.type === "journal"),
+    },
+    {
+      title: "提炼反复局面",
+      subtitle: "What situation keeps appearing?",
+      target: items.find((item) => item.type === "situation"),
+    },
+    {
+      title: "连接游戏概念",
+      subtitle: "Malicia, distance, dialogue, rhythm",
+      target: items.find((item) => item.type === "concept"),
+    },
+    {
+      title: "设计身体实验",
+      subtitle: "Movement entry, exit, flow",
+      target: items.find((item) => item.type === "flow"),
+    },
+  ];
+
+  return (
+    <section className="focus-strip" aria-label="Roda learning workflow">
+      {focusCards.map((card) => (
+        <button
+          key={card.title}
+          type="button"
+          onClick={() => card.target && onSelect(card.target.id)}
+          disabled={!card.target}
+        >
+          <strong>{card.title}</strong>
+          <span>{card.subtitle}</span>
+        </button>
+      ))}
+    </section>
   );
 }
 
@@ -238,7 +280,7 @@ function PracticeLogSummary({ logs, items, onSelect }) {
     <details className="training-summary">
       <summary>
         <span>心得随记</span>
-        <small>{logs.length} notes</small>
+        <small>{logs.length} thoughts</small>
       </summary>
       <div className="side-note-list">
         {logs.length ? (
@@ -320,7 +362,7 @@ function TrainingPanel({ logs, logActions, focusItems, selectedItem }) {
     <aside className="training-panel">
       <div className="section-heading">
         <span>心得随记</span>
-        <small>{logs.length} notes</small>
+        <small>Thinking notes</small>
       </div>
       <section className="saved-logs">
         <div className="section-heading">
@@ -359,7 +401,7 @@ function TrainingPanel({ logs, logActions, focusItems, selectedItem }) {
       <section className="note-compose">
         <div className="section-heading">
           <span>{editingId ? "编辑随记" : "新增随记"}</span>
-          <small>Linked to current page</small>
+          <small>默认挂在当前页面</small>
         </div>
         <form onSubmit={submitLog} className="training-form">
           <label>
@@ -381,7 +423,7 @@ function TrainingPanel({ logs, logActions, focusItems, selectedItem }) {
             <textarea value={notesEn} onChange={(event) => setNotesEn(event.target.value)} rows="3" />
           </label>
           <label>
-            想继续调整的地方
+            下次想实验的地方
             <textarea value={nextAdjustments} onChange={(event) => setNextAdjustments(event.target.value)} rows="3" />
           </label>
           <div className="form-actions">

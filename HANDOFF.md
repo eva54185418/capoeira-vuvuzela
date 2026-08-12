@@ -2,15 +2,17 @@
 
 ## Vision
 
-This project is a personal Capoeira learning workbench. It is not a marketing site and not a backend product yet. The first version should help Eva collect, connect, and revisit what she learns: movements, sequences, training focus, roda context, music/language, and source materials.
+This project is Eva's personal Capoeira roda thinking workbench. It is not a marketing site and not a backend product yet. The first version should help Eva review real games, observe video, extract recurring situations, connect ideas from Nestor Capoeira and class, and turn those ideas into one small experiment for the next roda.
 
 ## Current State
 
 - Project scaffold: Vite + React static app.
 - Deployment target: GitHub Pages-compatible static build.
 - Content source: Markdown files in `content/` with YAML-like frontmatter.
-- Personal informal notes (`心得随记`): browser `localStorage`.
+- Personal thinking notes (`心得随记`): browser `localStorage`.
 - Backend/login/database: intentionally not included in v1.
+- The visible top-level navigation has been reduced to four main modules: Roda Journal, Situations, Game Concepts, and Movement & Flow.
+- Music/toque and source/library entries still exist as searchable/related detail pages, but they are not top-level modules yet.
 
 ## Language Strategy
 
@@ -22,12 +24,16 @@ This project is a personal Capoeira learning workbench. It is not a marketing si
 
 ## Core Modules
 
-1. `Movements`: individual movement building blocks.
-2. `Sequences`: combinations and transitions between movements.
-3. `Training Plan`: goals, planned practice focus, review prompts, and training structure.
-4. `Roda & Context`: etiquette, strategy, distance, rhythm relationship, styles, and game situations.
-5. `Music & Language`: lyrics, instruments, rhythms, Portuguese phrases, and call-and-response.
-6. `Library`: books, courses, videos, articles, excerpts, citations, and personal interpretation.
+1. `Roda Journal`: concrete reviews of Eva's own roda, observed roda, or video clips.
+2. `Situations`: recurring game situations extracted from journal entries, such as being pressured to the edge.
+3. `Game Concepts`: strategy and thinking concepts, including distance, dialogue, malicia, mandinga, rhythm, and ideas from books/classes.
+4. `Movement & Flow`: movement material organized by entry, exit, connection, and usefulness in specific game situations.
+
+Supporting content:
+
+- `Music / Toque`: hidden from top-level navigation for now; use as related context or a field in journal entries.
+- `Source`: hidden from top-level navigation for now; use for books, videos, chapters, excerpts, and citations when needed.
+- `心得随记`: global cross-page thinking notes, not a module. They can contain reading thoughts, roda observations, body sensations, or next experiments, and default to the current page.
 
 ## Content Model
 
@@ -36,21 +42,20 @@ Markdown files live under `content/<module>/`. Frontmatter is parsed by `src/dat
 Minimum recommended frontmatter:
 
 ```yaml
-id: ginga
-type: movement
+id: pressured-to-edge
+type: situation
 title:
-  zh: 金加
-  en: Ginga
-  pt: Ginga
+  zh: 被压到 roda 边缘
+  en: Being Pressured to the Edge
 summary:
-  zh: Capoeira 的基础移动方式。
-  en: The foundational movement pattern in Capoeira.
+  zh: 对方持续逼近时，自己退到边缘、节奏变窄、选择变少的常见局面。
+  en: A common game situation where pressure narrows your rhythm, space, and options.
 term:
-  pt: Ginga
-  pronunciation: zhin-gah
+  pt: Roda
+  pronunciation: ho-dah
 tags:
-  - foundation
-  - movement
+  - spacing
+  - pressure
 level: beginner
 status: active
 relatedIds:
@@ -58,30 +63,33 @@ relatedIds:
   sequences: []
   training: []
   context: []
+  situations: []
+  concepts: []
+  flow: []
   musicLanguage: []
   library: []
-createdAt: 2026-08-10
-updatedAt: 2026-08-10
+createdAt: 2026-08-12
+updatedAt: 2026-08-12
 ```
 
-Extra sequence fields:
+Useful Roda Journal fields to add over time:
 
 ```yaml
-moves:
-  - ginga
-  - esquiva lateral
-focusAreas:
-  - balance
-  - timing
-commonMistakes:
-  - rushing the rhythm
+journalKind: my-roda | observed-roda | video
+videoUrl:
+timestamp:
+players:
+toque:
+pace: slow | medium | fast
+mainSituation:
+nextExperiment:
 ```
 
 ## Architecture Notes
 
 - Keep long-term knowledge in `content/`; avoid storing important study material in localStorage.
 - Keep informal note storage isolated in `src/storage/trainingLogs.js` so it can later become an API adapter.
-- Treat `Training Plan` content and `心得随记` entries as separate concepts: plans live in Markdown, personal notes live in localStorage.
+- `src/data/content.js` maps old content types into the new structure for continuity: `training -> journal`, `context -> concept`, `movement/sequence -> flow`, `music-language -> toque`, and `library -> source`.
 - `心得随记` entries are page-linked notes: the current detail page is the default association, the page only shows notes linked to itself, and notes can be edited or deleted from that page.
 - Left-side `心得随记` is a collapsed global browser for recent/all notes; clicking a note should navigate to its associated content page.
 - Related cards are navigation controls and should always jump to the related content page while synchronizing the active module.
@@ -103,7 +111,9 @@ npm run preview
 
 ## Next Steps
 
-- Add more real study content from classes, books, and videos.
+- Add real Roda Journal entries from class, personal games, and watched videos.
+- Extract repeated journal patterns into Situations.
+- Add Game Concepts while reading Nestor Capoeira's `Roots of the Dance-Fight-Game`.
 - Improve Markdown body rendering if content becomes more article-like.
 - Add import/export for localStorage informal notes before using this heavily across computers.
 - Later migration path: replace `src/storage/trainingLogs.js` with a backend API and map Markdown content to database records or CMS entries.
